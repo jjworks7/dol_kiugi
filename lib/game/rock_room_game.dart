@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/game_balance.dart';
 import '../core/theme/app_colors.dart';
+import '../models/gem_type.dart';
 import '../models/rock_state.dart';
 
 /// Flame 게임 — 돌 집어 들기·드래그·놓기
@@ -41,9 +42,10 @@ class RockRoomGame extends FlameGame {
     }
   }
 
-  void syncRockState(RockState state) {
+  void syncRockState(RockState state, {GemType? appliedGem}) {
     if (!isLoaded) return;
     _rock.expression = _RockExpression.fromRockState(state);
+    _rock.bodyColor = appliedGem?.rockColor ?? AppColors.rockBody;
   }
 
   Rect _floorBounds() {
@@ -131,6 +133,7 @@ class _RockSprite extends PositionComponent with DragCallbacks {
   double radius = 32;
   Rect bounds = Rect.zero;
   _RockExpression expression = _RockExpression.normal;
+  Color bodyColor = AppColors.rockBody;
 
   bool _isHeld = false;
   Vector2 _wanderDirection = Vector2(1, 0);
@@ -224,12 +227,12 @@ class _RockSprite extends PositionComponent with DragCallbacks {
       shadowPaint,
     );
 
-    final bodyColor = switch (expression) {
+    final color = switch (expression) {
       _RockExpression.dead => AppColors.rockShadow,
-      _RockExpression.grumpy => const Color(0xFF8E8E8E),
-      _ => AppColors.rockBody,
+      _RockExpression.grumpy => Color.lerp(bodyColor, const Color(0xFF616161), 0.45)!,
+      _ => bodyColor,
     };
-    final bodyPaint = Paint()..color = bodyColor;
+    final bodyPaint = Paint()..color = color;
     canvas.drawCircle(Offset.zero, radius, bodyPaint);
 
     if (_isHeld) {

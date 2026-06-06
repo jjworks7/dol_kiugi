@@ -1,6 +1,7 @@
+import '../core/constants/game_balance.dart';
 import 'rock_need.dart';
 
-/// 돌의 현재 상태
+/// 돌 + 재화 상태 (Firebase에 함께 저장)
 class RockState {
   const RockState({
     this.moodPercent = 20,
@@ -10,6 +11,8 @@ class RockState {
     this.rockName = '돌이',
     this.currentNeed,
     this.lastUpdatedAt,
+    this.pebbles = GameBalance.startingPebbles,
+    this.diamonds = GameBalance.startingDiamonds,
   });
 
   final double moodPercent;
@@ -19,6 +22,8 @@ class RockState {
   final String rockName;
   final RockNeed? currentNeed;
   final DateTime? lastUpdatedAt;
+  final int pebbles;
+  final int diamonds;
 
   bool get isPeakCondition => isAlive && moodPercent >= 80;
   bool get isGrumpy => isAlive && moodPercent < 50;
@@ -33,6 +38,8 @@ class RockState {
     RockNeed? currentNeed,
     bool clearNeed = false,
     DateTime? lastUpdatedAt,
+    int? pebbles,
+    int? diamonds,
   }) {
     return RockState(
       moodPercent: moodPercent ?? this.moodPercent,
@@ -42,6 +49,8 @@ class RockState {
       rockName: rockName ?? this.rockName,
       currentNeed: clearNeed ? null : (currentNeed ?? this.currentNeed),
       lastUpdatedAt: lastUpdatedAt ?? this.lastUpdatedAt,
+      pebbles: pebbles ?? this.pebbles,
+      diamonds: diamonds ?? this.diamonds,
     );
   }
 
@@ -54,6 +63,8 @@ class RockState {
       'rockName': rockName,
       'currentNeed': currentNeed?.name,
       'lastUpdatedAt': lastUpdatedAt?.toIso8601String(),
+      'pebbles': pebbles,
+      'diamonds': diamonds,
     };
   }
 
@@ -66,6 +77,8 @@ class RockState {
       rockName: map['rockName'] as String? ?? '돌이',
       currentNeed: RockNeed.fromName(map['currentNeed'] as String?),
       lastUpdatedAt: _parseDate(map['lastUpdatedAt']),
+      pebbles: (map['pebbles'] as num?)?.toInt() ?? GameBalance.startingPebbles,
+      diamonds: (map['diamonds'] as num?)?.toInt() ?? GameBalance.startingDiamonds,
     );
   }
 

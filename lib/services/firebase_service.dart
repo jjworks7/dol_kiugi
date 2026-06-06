@@ -4,9 +4,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../firebase_options.dart';
-import '../models/rock_state.dart';
+import '../models/game_save.dart';
 
-/// Firebase 연결·저장 담당 — 미설정 시 기기 안(로컬)에만 저장합니다.
+/// Firebase 연결·저장 담당
 class FirebaseService {
   FirebaseService._();
   static final FirebaseService instance = FirebaseService._();
@@ -14,12 +14,11 @@ class FirebaseService {
   bool _isOnline = false;
   bool _authUnavailable = false;
   bool _authWarningLogged = false;
-  RockState? _localCache;
+  GameSave? _localCache;
   String? _offlineReason;
 
   bool get isOnline => _isOnline;
 
-  /// 오프라인 배너에 표시할 이유 (비개발자도 바로 확인 가능)
   String get offlineReason =>
       _offlineReason ?? 'Firebase에 연결되지 않았습니다';
 
@@ -48,7 +47,7 @@ class FirebaseService {
 
   void _log(String message) {
     final line = '[Firebase] $message';
-    // ignore: avoid_print — 웹 실행 시 터미널에서도 Firebase 상태를 확인하기 위함
+    // ignore: avoid_print
     print(line);
     debugPrint(line);
   }
@@ -87,14 +86,14 @@ class FirebaseService {
     }
   }
 
-  Future<RockState?> loadRockState() async {
+  Future<GameSave?> loadGameSave() async {
     if (!_isOnline) {
-      return _localCache ?? const RockState();
+      return _localCache ?? const GameSave();
     }
 
     try {
       final uid = await _userId();
-      if (uid == null) return _localCache ?? const RockState();
+      if (uid == null) return _localCache ?? const GameSave();
 
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -104,20 +103,20 @@ class FirebaseService {
           .get();
 
       if (!doc.exists || doc.data() == null) {
-        return const RockState();
+        return const GameSave();
       }
 
-      final state = RockState.fromMap(doc.data()!);
-      _localCache = state;
-      return state;
+      final save = GameSave.fromMap(doc.data()!);
+      _localCache = save;
+      return save;
     } catch (e) {
-      debugPrint('돌 상태 불러오기 실패: $e');
-      return _localCache ?? const RockState();
+      debugPrint('게임 데이터 불러오기 실패: $e');
+      return _localCache ?? const GameSave();
     }
   }
 
-  Future<void> saveRockState(RockState state) async {
-    _localCache = state;
+  Future<void> saveGameSave(GameSave save) async {
+    _localCache = save;
 
     if (!_isOnline) return;
 
@@ -130,9 +129,9 @@ class FirebaseService {
           .doc(uid)
           .collection('game')
           .doc('rock')
-          .set(state.toMap(), SetOptions(merge: true));
+          .set(save.toMap(), SetOptions(merge: true));
     } catch (e) {
-      debugPrint('돌 상태 저장 실패: $e');
+      debugPrint('게임 데이터 저장 실패: $e');
     }
   }
 }

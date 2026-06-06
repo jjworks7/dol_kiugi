@@ -31,7 +31,7 @@ class _RockRoomScreenState extends State<RockRoomScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final rock = context.read<RockProvider>();
       rock.startGameLoopIfNeeded();
-      _game.syncRockState(rock.state);
+      _game.syncRockState(rock.state, appliedGem: rock.appliedGem);
     });
   }
 
@@ -41,7 +41,7 @@ class _RockRoomScreenState extends State<RockRoomScreen> {
     final firebase = FirebaseService.instance;
     final isOffline = !firebase.isOnline;
 
-    _game.syncRockState(rock.state);
+    _game.syncRockState(rock.state, appliedGem: rock.appliedGem);
 
     return Column(
       children: [
@@ -73,7 +73,7 @@ class _RockRoomScreenState extends State<RockRoomScreen> {
                         color: Colors.black.withValues(alpha: 0.35),
                         alignment: Alignment.center,
                         child: Text(
-                          '돌이 휴면 상태\n(2단계에서 부활)',
+                          '돌이 휴면 상태\n상점에서 부활의 돌을 구매하세요',
                           style: AppTextStyles.subtitle.copyWith(
                             color: AppColors.white,
                           ),
