@@ -22,7 +22,7 @@ class OfflineBanner extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '오프라인 모드 — 데이터는 이 기기에만 임시 저장됩니다',
+            '오프라인 모드 — 데이터는 이 기기(브라우저)에 저장됩니다',
             style: AppTextStyles.caption.copyWith(
               color: AppColors.offlineBannerText,
             ),

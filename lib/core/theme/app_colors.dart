@@ -23,4 +23,7 @@ abstract final class AppColors {
 
   static const Color offlineBanner = Color(0xFFFFF3E0);
   static const Color offlineBannerText = Color(0xFFE65100);
+
+  static const Color menuBorder = Color(0xFF4A4A4A);
+  static const Color menuBg = Color(0xFFFAFAFA);
 }

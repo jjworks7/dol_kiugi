@@ -23,13 +23,13 @@ class ExplorationScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           '보상: 원석 ${GameBalance.expeditionOreShardCount}개(랜덤) · '
-          '돌멩이 ${GameBalance.expeditionPebblesReward}개 · '
+          '돌멩이 ${GameBalance.expeditionPebblesMin}~${GameBalance.expeditionPebblesMax}개(랜덤) · '
           '알파벳 ${GameBalance.expeditionMbtiLetterChancePercent}%',
           style: AppTextStyles.caption,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '아이템은 보관함(상단 아이콘)으로 들어갑니다.',
+          '탐사 완료 시 일꾼의 가방이 보관함으로 들어갑니다.',
           style: AppTextStyles.caption.copyWith(color: AppColors.scarletDark),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -62,6 +62,13 @@ class _WorkerCard extends StatelessWidget {
 
   final int workerId;
 
+  String _formatRemaining(Duration left) {
+    final total = left.inSeconds.clamp(0, 999999);
+    final min = total ~/ 60;
+    final sec = total % 60;
+    return '${min.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final rock = context.watch<RockProvider>();
@@ -70,7 +77,7 @@ class _WorkerCard extends StatelessWidget {
     String status;
     if (worker.isExploring) {
       final left = worker.expeditionEndAt!.difference(DateTime.now());
-      status = '탐사 중... ${left.inMinutes}분 ${left.inSeconds % 60}초 남음';
+      status = '탐사 중... ${_formatRemaining(left)} 남음';
     } else if (worker.hasFinishedExpedition) {
       status = '탐사 완료! 보상을 받으세요';
     } else {

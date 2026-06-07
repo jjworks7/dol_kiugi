@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/game_balance.dart';
 import '../core/theme/app_colors.dart';
 import '../models/gem_type.dart';
+import '../models/rock_shape.dart';
 import '../models/rock_state.dart';
 
 /// Flame 게임 — 돌 집어 들기·드래그·놓기
@@ -42,10 +43,15 @@ class RockRoomGame extends FlameGame {
     }
   }
 
-  void syncRockState(RockState state, {GemType? appliedGem}) {
+  void syncRockState(
+    RockState state, {
+    GemType? appliedGem,
+    RockShape shape = RockShape.squished1,
+  }) {
     if (!isLoaded) return;
     _rock.expression = _RockExpression.fromRockState(state);
     _rock.bodyColor = appliedGem?.rockColor ?? AppColors.rockBody;
+    _rock.shape = shape;
   }
 
   Rect _floorBounds() {
@@ -134,6 +140,7 @@ class _RockSprite extends PositionComponent with DragCallbacks {
   Rect bounds = Rect.zero;
   _RockExpression expression = _RockExpression.normal;
   Color bodyColor = AppColors.rockBody;
+  RockShape shape = RockShape.squished1;
 
   bool _isHeld = false;
   Vector2 _wanderDirection = Vector2(1, 0);
@@ -151,7 +158,10 @@ class _RockSprite extends PositionComponent with DragCallbacks {
 
   @override
   bool containsLocalPoint(Vector2 point) {
-    return point.length <= radius * 1.1;
+    final (scaleX, scaleY) = shape.renderScale;
+    final dx = point.x / scaleX;
+    final dy = point.y / scaleY;
+    return math.sqrt(dx * dx + dy * dy) <= radius * 1.1;
   }
 
   @override
@@ -211,18 +221,21 @@ class _RockSprite extends PositionComponent with DragCallbacks {
     final liftOffset = _isHeld ? -10.0 : 0.0;
     final scale = _isHeld ? 1.08 : 1.0;
 
+    final (scaleX, scaleY) = shape.renderScale;
+
     canvas.save();
     canvas.translate(0, liftOffset);
     canvas.scale(scale);
+    canvas.scale(scaleX, scaleY);
 
     final shadowAlpha = _isHeld ? 0.2 : 0.35;
     final shadowPaint = Paint()
       ..color = AppColors.rockShadow.withValues(alpha: shadowAlpha);
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(4, radius * 0.35 + (_isHeld ? 6 : 0)),
-        width: radius * 1.6,
-        height: radius * 0.5,
+        center: Offset(4 / scaleX, (radius * 0.35 + (_isHeld ? 6 : 0)) / scaleY),
+        width: radius * 1.6 / scaleX,
+        height: radius * 0.5 / scaleY,
       ),
       shadowPaint,
     );
@@ -239,8 +252,8 @@ class _RockSprite extends PositionComponent with DragCallbacks {
       final ringPaint = Paint()
         ..color = AppColors.scarlet.withValues(alpha: 0.45)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5;
-      canvas.drawCircle(Offset.zero, radius + 4, ringPaint);
+        ..strokeWidth = 2.5 / math.min(scaleX, scaleY);
+      canvas.drawCircle(Offset.zero, radius + 4 / math.min(scaleX, scaleY), ringPaint);
     }
 
     if (expression != _RockExpression.dead) {

@@ -9,8 +9,9 @@ import '../models/gem_type.dart';
 import '../models/inventory_entry.dart';
 import '../providers/rock_provider.dart';
 import '../widgets/message_banner.dart';
+import '../widgets/storage_grid.dart';
 
-/// 합성 — 재련(원석→보석) + 합성(보석→돌 색)
+/// 합성 — 재련 / 합성 (재료 인벤토리 표시)
 class SynthesisScreen extends StatelessWidget {
   const SynthesisScreen({super.key});
 
@@ -23,19 +24,42 @@ class SynthesisScreen extends StatelessWidget {
           const TabBar(
             tabs: [
               Tab(text: '재련'),
-              Tab(text: '색상 합성'),
+              Tab(text: '합성'),
             ],
           ),
           Expanded(
             child: TabBarView(
               children: [
                 _RefineTab(),
-                _ColorSynthesisTab(),
+                _SynthesisTab(),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MaterialInventorySection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final rock = context.watch<RockProvider>();
+    final materials = rock.inventoryFor(BagTab.material);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('재료 인벤토리', style: AppTextStyles.subtitle),
+        const SizedBox(height: AppSpacing.xs),
+        StorageGrid(
+          columns: GameBalance.storageGridCols,
+          rows: rock.inventoryGridRows,
+          items: materials,
+          totalUsedSlots: rock.inventory.length,
+          maxSlots: rock.maxInventorySlots,
+        ),
+      ],
     );
   }
 }
@@ -59,8 +83,12 @@ class _RefineTab extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         if (rock.lastSynthesisMessage != null)
           MessageBanner(message: rock.lastSynthesisMessage!),
+        _MaterialInventorySection(),
+        const SizedBox(height: AppSpacing.lg),
+        Text('재련하기', style: AppTextStyles.subtitle),
+        const SizedBox(height: AppSpacing.sm),
         if (refineableGems.isEmpty)
-          Text('인벤토리에 원석 조각이 없어요.', style: AppTextStyles.caption)
+          Text('재료 칸에 원석 조각이 없어요.', style: AppTextStyles.caption)
         else
           for (final gem in refineableGems)
             _RefineCard(gem: gem),
@@ -104,7 +132,7 @@ class _RefineCard extends StatelessWidget {
   }
 }
 
-class _ColorSynthesisTab extends StatelessWidget {
+class _SynthesisTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rock = context.watch<RockProvider>();
@@ -113,14 +141,18 @@ class _ColorSynthesisTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Text('색상 합성', style: AppTextStyles.title.copyWith(color: AppColors.scarlet)),
+        Text('합성', style: AppTextStyles.title.copyWith(color: AppColors.scarlet)),
         const SizedBox(height: AppSpacing.xs),
         Text('보석을 사용해 돌의 색을 바꿉니다.', style: AppTextStyles.caption),
         const SizedBox(height: AppSpacing.md),
         if (rock.lastSynthesisMessage != null)
           MessageBanner(message: rock.lastSynthesisMessage!),
+        _MaterialInventorySection(),
+        const SizedBox(height: AppSpacing.lg),
+        Text('색상 합성하기', style: AppTextStyles.subtitle),
+        const SizedBox(height: AppSpacing.sm),
         if (gems.isEmpty)
-          Text('보석이 없어요. 재련 탭에서 만들어보세요.', style: AppTextStyles.caption)
+          Text('재료 칸에 보석이 없어요. 재련 탭에서 만들어보세요.', style: AppTextStyles.caption)
         else
           for (final entry in gems)
             Card(

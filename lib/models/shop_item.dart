@@ -13,7 +13,7 @@ enum ShopItem {
       };
 
   String get description => switch (this) {
-        nutrient => '활동 수치를 가득 채워줍니다.',
+        nutrient => '가방 소비 칸에 보관됩니다. 홈에서 직접 사용하세요.',
         reviveStone => '휴면 상태의 돌을 되살립니다.',
       };
 

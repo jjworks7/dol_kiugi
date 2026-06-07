@@ -7,6 +7,8 @@ import '../core/theme/app_spacing.dart';
 import '../core/theme/app_text_styles.dart';
 import '../models/inventory_entry.dart';
 import '../providers/rock_provider.dart';
+import '../widgets/message_banner.dart';
+import '../widgets/storage_grid.dart';
 
 /// 가방 — 돌꾸 / 소비 / 모자 / 무기 / 재료
 class BagScreen extends StatelessWidget {
@@ -60,47 +62,29 @@ class _BagTabView extends StatelessWidget {
         Text(label, style: AppTextStyles.title.copyWith(color: AppColors.scarlet)),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '인벤토리 ${rock.inventory.length}/${GameBalance.inventorySlots}칸 · '
+          '${GameBalance.storageGridCols}열 × ${rock.inventoryGridRows}행 · '
           '${tab == BagTab.material || tab == BagTab.consumable ? "1칸당 최대 ${GameBalance.itemStackUnit}개" : "1칸당 1개"}',
           style: AppTextStyles.caption,
         ),
         const SizedBox(height: AppSpacing.md),
-        if (items.isEmpty)
-          Text('$label 아이템이 없어요. 보관함에서 옮겨오세요.', style: AppTextStyles.caption)
-        else
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final entry in items) _ItemChip(entry: entry),
-            ],
-          ),
+        if (rock.lastBagMessage != null) MessageBanner(message: rock.lastBagMessage!),
+        StorageGrid(
+          columns: GameBalance.storageGridCols,
+          rows: rock.inventoryGridRows,
+          items: items,
+          totalUsedSlots: rock.inventory.length,
+          maxSlots: rock.maxInventorySlots,
+          expansionDiamondCost: GameBalance.inventoryExpansionDiamondCost,
+          canBuyExpansion:
+              rock.diamonds >= GameBalance.inventoryExpansionDiamondCost,
+          onBuyExpansion: () =>
+              context.read<RockProvider>().buyInventoryExpansion(),
+        ),
+        if (items.isEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text('$label 아이템이 없어요. 보관함에서 옮겨오세요.', style: AppTextStyles.caption),
+        ],
       ],
-    );
-  }
-}
-
-class _ItemChip extends StatelessWidget {
-  const _ItemChip({required this.entry});
-
-  final InventoryEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppSpacing.borderRadius),
-        border: Border.all(color: AppColors.scarletLight),
-      ),
-      child: Text(
-        '${entry.displayName} x${entry.quantity}',
-        style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
-      ),
     );
   }
 }
